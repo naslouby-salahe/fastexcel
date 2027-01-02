@@ -511,6 +511,25 @@ public class Workbook implements Closeable {
     }
 
     /**
+     * Get the font size in points for the given cached style index.
+     *
+     * @param styleIndex Cached style index.
+     * @return Font size in points.
+     */
+    double getFontSize(int styleIndex) {
+        return styleCache.getFontSize(styleIndex);
+    }
+
+    /**
+     * Get the workbook default font size in points.
+     *
+     * @return Default font size in points.
+     */
+    double getDefaultFontSize() {
+        return styleCache.getDefaultFontSize();
+    }
+
+    /**
      * Cache differential format.
      *
      * @param differentialFormat DifferentialFormat object.

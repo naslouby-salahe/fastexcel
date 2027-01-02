@@ -64,6 +64,10 @@ public final class RichText {
             return text;
         }
 
+        Integer getFontSize() {
+            return fontSize;
+        }
+
         void write(Writer w) throws IOException {
             w.append("<r>");
             boolean hasProps = bold || italic || underlined

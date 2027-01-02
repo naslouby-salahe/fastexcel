@@ -101,6 +101,15 @@ class Font {
         return new Font(bold != null? bold : DEFAULT.bold, italic != null ? italic : DEFAULT.italic , underlined != null ? underlined : DEFAULT.underlined, name != null ? name : DEFAULT.name, size != null ?  size:DEFAULT.size, rgbColor != null ?  rgbColor: DEFAULT.rgbColor, strikethrough != null ? strikethrough : DEFAULT.strikethrough);
     }
 
+    /**
+     * Get font size in points.
+     *
+     * @return Font size in points.
+     */
+    BigDecimal getSize() {
+        return size;
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(bold, italic, underlined, name, size, rgbColor, strikethrough);

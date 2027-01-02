@@ -33,6 +33,7 @@ final class StyleCache {
 
     private final ConcurrentMap<String, Integer> valueFormattings = new ConcurrentHashMap<>();
     private final ConcurrentMap<Font, Integer> fonts = new ConcurrentHashMap<>();
+    private final ConcurrentMap<Integer, Font> fontIndexToFont = new ConcurrentHashMap<>();
     private final ConcurrentMap<Fill, Integer> fills = new ConcurrentHashMap<>();
     private final ConcurrentMap<Border, Integer> borders = new ConcurrentHashMap<>();
     private final ConcurrentMap<Style, Integer> styles = new ConcurrentHashMap<>();
@@ -99,7 +100,9 @@ final class StyleCache {
      * @return Index of the cached font.
      */
     int cacheFont(Font f) {
-        return cacheStuff(fonts, f, nextFontIndex);
+        int index = cacheStuff(fonts, f, nextFontIndex);
+        fontIndexToFont.putIfAbsent(index, f);
+        return index;
     }
 
     /**
@@ -141,8 +144,29 @@ final class StyleCache {
     void replaceDefaultFont(Font font) {
         fonts.entrySet().removeIf(entry->entry.getValue()==0);
         fonts.putIfAbsent(font,0);
+        fontIndexToFont.put(0, font);
         // The map is one entry smaller if the font was already cached
         nextFontIndex.set(fonts.size());
+    }
+
+    /**
+     * Get the font size in points for the given cached style index.
+     *
+     * @param styleIndex Cached style index.
+     * @return Font size in points.
+     */
+    double getFontSize(int styleIndex) {
+        int fontIndex = styleIndexToStyle.get(styleIndex).getFont();
+        return fontIndexToFont.get(fontIndex).getSize().doubleValue();
+    }
+
+    /**
+     * Get the workbook default font size in points.
+     *
+     * @return Default font size in points.
+     */
+    double getDefaultFontSize() {
+        return fontIndexToFont.get(0).getSize().doubleValue();
     }
 
     /**

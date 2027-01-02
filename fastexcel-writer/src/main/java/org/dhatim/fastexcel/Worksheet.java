@@ -923,9 +923,11 @@ public class Worksheet implements Closeable {
     private void writeCols(Writer w, int maxCol) throws IOException {
         // Adjust column widths
         boolean started = false;
+        double defaultFontSize = workbook.getDefaultFontSize();
         for (int c = 0; c < maxCol; ++c) {
             double maxWidth = DEFAULT_COL_WIDTH;
             boolean bestFit = true;
+            Integer style = colStyles.getOrDefault(c, Column.noStyle(this, c)).getStyle();
             if (colWidths.containsKey(c)) {
                 bestFit = false;
                 maxWidth = colWidths.get(c);
@@ -933,10 +935,13 @@ public class Worksheet implements Closeable {
                 for (int r = 0; r < rows.size(); ++r) {
                     boolean isCellInMergedRanges = mergedMatrix.get(r,c);
                     // Exclude merged cells from computation && hidden rows
-                    Object o = hiddenRows.contains(r) || isCellInMergedRanges ? null : value(r, c);
+                    Cell cell = hiddenRows.contains(r) || isCellInMergedRanges ? null : existingCell(r, c);
+                    Object o = cell == null ? null : cell.getValue();
                     if (o != null && !(o instanceof Formula)) {
-                        int length = o.toString().length();
-                        maxWidth = Math.max(maxWidth, (int) ((length * 7 + 10) / 7.0 * 256) / 256.0);
+                        int effectiveStyle = cell.getStyle() != 0 ? cell.getStyle() : style;
+                        double cellFontSize = workbook.getFontSize(effectiveStyle);
+                        double scaledLength = computeScaledTextLength(o, cellFontSize, defaultFontSize);
+                        maxWidth = Math.max(maxWidth, (int) ((scaledLength * 7 + 10) / 7.0 * 256) / 256.0);
                     }
                 }
             }
@@ -950,13 +955,29 @@ public class Worksheet implements Closeable {
                     w.append("<cols>");
                     started = true;
                 }
-                Integer style = colStyles.getOrDefault(c, Column.noStyle(this, c)).getStyle();
                 writeCol(w, c, maxWidth, bestFit, isHidden, isCollapsed, groupLevel, style);
             }
         }
         if (started) {
             w.append("</cols>");
         }
+    }
+
+    private Cell existingCell(int r, int c) {
+        Cell[] row = rows.get(r);
+        return row == null || c >= row.length ? null : row[c];
+    }
+
+    private static double computeScaledTextLength(Object value, double cellFontSize, double defaultFontSize) {
+        if (value instanceof RichText) {
+            double scaledLength = 0;
+            for (RichText.Run run : ((RichText) value).getRuns()) {
+                double runFontSize = run.getFontSize() != null ? run.getFontSize() : cellFontSize;
+                scaledLength += run.getText().length() * (runFontSize / defaultFontSize);
+            }
+            return scaledLength;
+        }
+        return value.toString().length() * (cellFontSize / defaultFontSize);
     }
 
 

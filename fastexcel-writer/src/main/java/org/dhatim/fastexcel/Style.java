@@ -70,6 +70,15 @@ class Style {
         this.protection = (protection == null && original != null) ? original.protection : protection;
     }
 
+    /**
+     * Get the index of the cached font for this style.
+     *
+     * @return Cached font index.
+     */
+    int getFont() {
+        return font;
+    }
+
     @Override
     public int hashCode() {
         return Objects.hash(valueFormatting, font, fill, border, alignment, protection);
